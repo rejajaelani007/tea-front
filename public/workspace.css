@@ -1,0 +1,41 @@
+/* Adaptasi komponen mockup untuk navigasi server dan form HRIS. */
+/* Liquid nav & segmented: thumb kaca diposisikan workspace.js; tanpa JS jatuh ke latar statis. */
+.nav:not(.liquid-ready) .nav-item[aria-current]{background:linear-gradient(180deg,var(--primary-a),var(--primary-b))}
+.nav:not(.liquid-ready)>.thumb,.seg:not(.liquid-ready)>.thumb,.thumb[hidden]{display:none}
+.seg:not(.liquid-ready) [aria-current]{background:var(--glass-strong)}
+.nav.no-anim .nav-sub,.nav.no-anim>.thumb{transition:none!important}
+button.nav-item{width:100%;text-align:left}
+.nav-node:not(.open)>.nav-sub{visibility:hidden}
+.seg.sm a{padding:6px 12px;font-size:12px}.panel-head .seg{margin:0}
+.eco-menu a[aria-current]{background:var(--glass-hover)}.eco-menu a small{white-space:nowrap}
+.eco[open] .eco-menu{animation:pop .45s var(--spring);transform-origin:top center}
+.promo .label small{white-space:nowrap}
+.me>.label{display:block;min-width:0;overflow:hidden}.me>.label :is(b,small){overflow:hidden;text-overflow:ellipsis}.me form{margin-left:auto}.hero-place{top:auto;bottom:12px}.hero-card{margin-bottom:15px}.dash-metrics{margin-top:16px}.metric strong{overflow-wrap:anywhere}.dash-metrics .metric:last-child strong{font-size:clamp(20px,2vw,32px)}
+.clean-empty{display:grid;justify-items:center;align-content:center;text-align:center;padding:24px;gap:8px;flex:1;min-height:147px;color:var(--muted)}.clean-empty b{font-size:13px;color:var(--ink-2)}
+.entry{padding:12px 18px;margin-bottom:16px}.entry summary{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;list-style:none}.entry summary:after{content:'+';margin-left:auto;font-size:22px;color:var(--brand)}.entry[open] summary:after{content:'−'}.entry form{margin-top:12px}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin-bottom:12px}.form .primary{justify-self:start}.panel td details[open]{min-width:240px}.panel td summary{color:var(--brand);cursor:pointer;font-weight:700}.panel td .form{margin:8px 0}.panel td button{min-height:34px}.feedback{padding:12px 16px;background:var(--wash);color:var(--accent);border-radius:14px;margin-bottom:14px}.feedback p{margin:0}.search-trigger span{flex:1;text-align:left}.search-trigger:focus-visible,.search:focus-within{outline:2px solid var(--brand)}#finder{width:min(92vw,460px);padding:20px}#find-input{width:100%;margin:12px 0}#find-links{display:grid;gap:3px;margin-bottom:12px}#find-links a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px}#find-links a:hover{background:var(--glass-hover)}
+.guest{min-height:100dvh;display:grid;align-items:center;padding:24px}.guest main{width:min(100%,970px);padding:0}.login-shell{display:grid;grid-template-columns:1.12fr 1fr;overflow:hidden;min-height:480px}.login-land{display:flex;flex-direction:column;justify-content:space-between;gap:70px;padding:32px;color:white;background:linear-gradient(180deg,#15362842,#103426dc),url(kebun-teh.webp) 65% center/cover}.login-land .brand{padding:0;font-size:23px;font-weight:750;letter-spacing:-.04em}.login-land .eyebrow{color:#d7efab}.land-title h1{font-size:clamp(36px,4.5vw,62px);margin-bottom:8px}.login-form{align-self:center;padding:clamp(22px,4vw,50px)}.login-form h2{font-size:25px;margin:16px 0 20px}.login-form .primary{width:100%}.login-form .form{gap:16px}
+@media(min-width:1050px) and (max-width:1280px){.dash-metrics>.c-3{grid-column:span 3}.dash-detail>.c-8{grid-column:span 7}.dash-detail>.c-4{grid-column:span 5}}
+@media(max-width:920px){body:not(.menu-open) .sidebar{visibility:hidden}.menu-open .sidebar{visibility:visible}}
+@media(max-width:640px){.guest{padding:14px}.login-shell{grid-template-columns:1fr}.login-land{gap:38px;padding:22px}.search-trigger span,.search-trigger kbd{display:none}.search-trigger:after{content:none}.hero-card{margin:0}.dash-metrics .metric:last-child strong{font-size:21px}.panel-head .search{margin-top:4px}.nav-item{height:44px}}
+.slip{border-radius:18px;background:var(--glass-soft);border:1px solid var(--line);padding:14px;margin:12px 0}
+.slip-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:12.5px}
+.slip-row span:first-child{color:var(--muted)}
+.slip-row.head{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding-top:10px}
+.slip-row.minus span:last-child{color:#b0434b}
+:root[data-theme="dark"] .slip-row.minus span:last-child{color:#f2959b}
+.total{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:16px;color:var(--primary-ink);background:linear-gradient(180deg,var(--primary-a),var(--primary-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.total b{font-size:18px;letter-spacing:-.03em}
+
+/* ---------- Rekrutmen ---------- */
+.board{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.lane{padding:12px;border-radius:var(--r-lg);background:var(--glass-soft);border:1px solid var(--glass-border);min-height:260px}
+.lane h2{display:flex;align-items:center;gap:8px;font-size:14px;margin:2px 4px 12px}
+.lane h2 .count{margin-left:auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--glass);color:var(--muted)}
+.stage-dot{width:9px;height:9px;border-radius:50%;background:var(--solid);box-shadow:0 0 0 3px var(--wash)}
+.candidate{width:100%;display:grid;gap:10px;text-align:left;padding:13px;margin-bottom:9px;border-radius:16px;transition:transform .4s var(--spring)}
+.candidate:hover{transform:translateY(-3px) rotate(-.4deg)}
+.candidate .row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
+.score{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--ink-2)}
+.score svg{width:13px;height:13px;color:#e0a43a;fill:#e0a43a}
+.kpi-meter{margin-top:4px;min-width:80px;height:5px}.plot{height:210px}.board{align-items:start}.board .lane{min-width:0}.candidate form{margin:0}.candidate small{white-space:normal}.slip{min-width:245px}.slip .total{gap:14px;margin-top:8px}.search-trigger{color:var(--ink-2)}

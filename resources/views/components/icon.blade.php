@@ -1,0 +1,1 @@
+<svg width="{{ $size ?? 20 }}" height="{{ $size ?? 20 }}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="{{ asset('symbols.svg') }}#{{ $name }}"/></svg>
