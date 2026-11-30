@@ -146,3 +146,13 @@ document.querySelectorAll("[data-matrix-filter]").forEach(input => input.addEven
   const term = input.value.trim().toLowerCase();
   input.closest(".matrix").querySelectorAll("[data-matrix-row]").forEach(row => { row.hidden = term && !row.querySelector("legend").textContent.toLowerCase().includes(term); });
 }));
+// Prefills a drawer from a button: data-fill='{"drawer":"quota","values":{"employee_id":3}}'.
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-fill]");
+  if (!button) return;
+  const { drawer, values } = JSON.parse(button.dataset.fill);
+  const form = document.getElementById(drawer)?.querySelector("form");
+  if (!form) return;
+  Object.entries(values || {}).forEach(([name, value]) => { const field = form.querySelector(`[name="${name}"]`); if (field) field.value = value ?? ""; });
+  showDrawer(drawer);
+});

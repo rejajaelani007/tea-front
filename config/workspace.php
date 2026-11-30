@@ -10,7 +10,7 @@ return [
         'attendance' => ['Presensi','Bukti kehadiran yang dikirim dari aplikasi karyawan.',
             ['employee_name'=>'Karyawan','kind'=>'Presensi','effective_at'=>'Waktu presensi','office_name'=>'Kantor','source'=>'Sumber','captured_at'=>'Waktu foto','latitude'=>'Latitude','longitude'=>'Longitude','late_minutes'=>'Terlambat (menit)','overtime_minutes'=>'Lembur (menit)']],
         'leave' => ['Cuti & izin','Tinjau permohonan karyawan yang berada di bawah supervisi Anda.',
-            ['employee_name'=>'Karyawan','type'=>'Jenis','start_date'=>'Mulai','end_date'=>'Selesai','reason'=>'Alasan','status'=>'Status']],
+            ['employee_name'=>'Karyawan','type'=>'Jenis','start_date'=>'Mulai','end_date'=>'Selesai','days'=>'Hari','reason'=>'Alasan','status'=>'Status']],
         'shifts' => ['Jadwal shift','Pilih master shift untuk pengecualian per tanggal. Jadwal rutin berasal dari master yang dipilih pada karyawan.',
             ['work_date'=>'Tanggal kerja','employee_name'=>'Karyawan','label'=>'Shift','start_time'=>'Mulai','end_time'=>'Selesai']],
         'payroll' => ['Penggajian','Terbitkan slip gaji per karyawan dan periode.',

@@ -1,5 +1,21 @@
 <!doctype html>
-<html lang="id"><head><script>document.documentElement.classList.add("page-loading");document.addEventListener("DOMContentLoaded",()=>document.documentElement.classList.remove("page-loading"),{once:true})</script>
+<html lang="id"><head><script>
+(() => {
+  const root = document.documentElement;
+  let started = Date.now();
+  try {
+    const pending = Number(sessionStorage.getItem("tea.page-loading"));
+    if (pending && started - pending < 120000) started = pending;
+  } catch {}
+  root.style.setProperty("--load-elapsed", `-${Math.max(0, Date.now() - started)}ms`);
+  root.classList.add("page-loading");
+  document.addEventListener("DOMContentLoaded", () => {
+    root.classList.remove("page-loading");
+    root.classList.add("load-complete");
+    try { sessionStorage.removeItem("tea.page-loading"); } catch {}
+  }, {once:true});
+})();
+</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#e7efe3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#07110c" media="(prefers-color-scheme: dark)">
 <title>@yield('title') · TEA People</title>

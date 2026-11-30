@@ -108,6 +108,48 @@ class People extends Workspace
         return view('hris.notifications',['profile'=>$profile,'items'=>$items,'module'=>'notifications']);
     }
 
+    /** Leave balances: one row per employee and balance-deducting leave type for the selected year. */
+    public function balances(Request $r)
+    {
+        $profile=$this->profile($r);
+        abort_unless(isset($profile['menus']['balances']),403);
+        $module='balances';
+        $filters=array_filter($r->only('year','leave_type_id','department_id','q'),fn($v)=>$v!==null && $v!=='');
+        $result=$this->api($r,'GET','records/balances?'.http_build_query($filters))->json();
+        $options=$this->api($r,'GET','pages/balances')->json('options');
+        return view('hris.balances',compact('module','profile','filters','result','options'));
+    }
+
+    public function balance(Request $r,int $id)
+    {
+        $profile=$this->profile($r);
+        abort_unless(isset($profile['menus']['balances']),403);
+        $module='balances';
+        $item=$this->api($r,'GET',"records/balances/$id")->json();
+        return view('hris.balance',compact('module','profile','item'));
+    }
+
+    public function saveBalance(Request $r)
+    {
+        $data=array_filter($r->only('employee_id','leave_type_id','year','entitled','carried','notes'),fn($v)=>$v!==null && $v!=='');
+        $saved=$this->api($r,'POST','records/balances',$data)->json();
+        return redirect('/hr/balances/'.$saved['balance_id'])->with('message','Kuota saldo tersimpan dan tercatat di riwayat.');
+    }
+
+    public function adjustBalance(Request $r,int $id)
+    {
+        $this->api($r,'POST',"records/balances/$id/adjust",$r->only('days','notes'));
+        return redirect("/hr/balances/$id")->with('message','Penyesuaian saldo tercatat.');
+    }
+
+    public function generateBalances(Request $r)
+    {
+        $data=array_filter($r->only('year','leave_type_id','days','department_id','carry_max'),fn($v)=>$v!==null && $v!=='');
+        $data['carry_over']=$r->boolean('carry_over');
+        $result=$this->api($r,'POST','records/balances/generate',$data)->json();
+        return redirect('/hr/balances?year='.$result['year'])->with('message',"Saldo {$result['type']} {$result['year']}: {$result['created']} dibuat, {$result['skipped']} sudah ada dan tidak diubah.");
+    }
+
     public function read(Request $r,?int $id=null)
     {
         $this->api($r,'POST',$id ? "notifications/$id/read" : 'notifications/read',['_'=>1]);

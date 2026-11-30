@@ -221,15 +221,26 @@ document.addEventListener("keydown", event => {
   }
 });
 function pageLoading(active) {
+  if (active && document.documentElement.classList.contains("page-loading")) return;
+  if (active) {
+    document.documentElement.classList.remove("load-complete");
+    document.documentElement.style.setProperty("--load-elapsed", "0ms");
+    try { sessionStorage.setItem("tea.page-loading", String(Date.now())); } catch {}
+  } else {
+    try { sessionStorage.removeItem("tea.page-loading"); } catch {}
+  }
+  document.documentElement.classList.toggle("page-navigating", active);
   document.documentElement.classList.toggle("page-loading", active);
   document.querySelector("#content")?.setAttribute("aria-busy", String(active));
 }
 document.addEventListener("DOMContentLoaded", () => pageLoading(false));
-window.addEventListener("pageshow", () => pageLoading(false));
-window.addEventListener("pagehide", () => pageLoading(false));
+window.addEventListener("pageshow", event => {
+  pageLoading(false);
+  if (event.persisted) document.documentElement.classList.remove("load-complete");
+});
 window.addEventListener("click", event => {
   const link = event.target.closest?.("a[href]");
-  if (!link || !plainClick(event) || link.target || link.hasAttribute("download")) return;
+  if (event.defaultPrevented || !link || !plainClick(event) || link.target || link.hasAttribute("download")) return;
   const url = new URL(link.href);
   const sameDocument = url.pathname === location.pathname && url.search === location.search && !!url.hash;
   if (url.origin === location.origin && !sameDocument && !url.pathname.includes("/output/")) pageLoading(true);

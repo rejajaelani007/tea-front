@@ -24,6 +24,7 @@ $formatter=fn($v)=>\Carbon\Carbon::parse($v,'UTC')->timezone($profile['timezone'
 @endphp
 <section class="page-head"><div><div class="eyebrow">{{ $menu['section'] }} · {{ $menu['group'] }}</div><h1>{{ $menu['name'] }}</h1></div>
 <x-output-links :module="$module" :actions="$actions">@if($create)<button class="primary" data-open="baru"><x-icon name="plus"/> Tambah</button>@endif</x-output-links></section>
+@if($module==='leave-types' && isset($profile['menus']['balances']))<p><a class="text-btn" href="/hr/balances">Kelola saldo cuti karyawan →</a></p>@endif
 @if($module==='menus' && isset($profile['menus']['permissions']))<p><a class="text-btn" href="/hr/permissions">Atur akses menu dan aksi per role →</a></p>@endif
 @if($module==='workflows')@include('hris.workflow-simulator')@endif
 @if($create)<x-drawer id="baru" :title="'Tambah · '.$menu['name']" :action="'/manage/'.$module">@include('components.enterprise-fields',['record'=>[],'drawerId'=>'baru'])</x-drawer>@endif
@@ -34,7 +35,8 @@ $formatter=fn($v)=>\Carbon\Carbon::parse($v,'UTC')->timezone($profile['timezone'
 <td>@if(is_null($value)) — @elseif(in_array($field,['active','enabled']))<span class="pill {{ $value?'green':'slate' }}">{{ $value?'Aktif':'Nonaktif' }}</span>
 @elseif($field==='status')<span class="pill {{ $value==='Menunggu'?'amber':($value==='Ditolak'?'rose':(in_array($value,['Revisi','Dibatalkan'])?'slate':'green')) }}">{{ $value }}</span>
 @elseif($field==='type' && isset($typeLabels[$value])){{ $typeLabels[$value] }}
-@elseif(in_array($field,['proof_required','special_approval']))<span class="pill plain {{ $value?'green':'slate' }}">{{ $value?'Ya':'Tidak' }}</span>
+@elseif($field==='count_basis'){{ $labels[$value] ?? $value }}
+@elseif(in_array($field,['proof_required','special_approval','deducts_balance','allow_negative']))<span class="pill plain {{ $value?'green':'slate' }}">{{ $value?'Ya':'Tidak' }}</span>
 @elseif($field==='max_amount')Rp{{ number_format($value,0,',','.') }}
 @elseif($field==='scope'){{ ['own'=>'Milik sendiri','team'=>'Bawahan langsung','department'=>'Departemen','all'=>'Seluruh data'][$value] ?? $value }}
 @elseif(in_array($field,['allow_actions','deny_actions'])){{ collect(explode(',',$value))->map(fn($a)=>$labels[$a] ?? $a)->implode(', ') }}
