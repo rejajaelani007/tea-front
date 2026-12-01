@@ -4,6 +4,8 @@ $apiOrigin = env('TEA_API_ORIGIN');
 
 return [
     'api' => $apiOrigin ? rtrim($apiOrigin, '/').'/api/v1' : env('HRIS_API_URL','http://127.0.0.1:8000/api/v1'),
+    // Seconds to wait for the API; the hosted database adds ~0.1 s per query, so keep headroom over the slowest page.
+    'timeout' => (int) env('HRIS_API_TIMEOUT', 25),
     'modules' => [
         'employees' => ['Karyawan','Profil, jabatan, departemen dan masa kontrak.',
             ['code'=>'Nomor karyawan','name'=>'Nama','department'=>'Departemen','position'=>'Jabatan','office_name'=>'Kantor','contract_type'=>'Kontrak','contract_start'=>'Mulai','contract_end'=>'Berakhir']],

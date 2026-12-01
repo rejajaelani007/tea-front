@@ -12,7 +12,7 @@ class Workspace
 {
     protected function api(Request $r, string $method, string $path, array $body = [])
     {
-        $http = Http::baseUrl(config('workspace.api'))->acceptJson()->timeout(10)->withoutRedirecting();
+        $http = Http::baseUrl(config('workspace.api'))->acceptJson()->timeout((int)config('workspace.timeout'))->withoutRedirecting();
         if ($r->session()->has('api_token')) {
             $http = $http->withToken($r->session()->get('api_token'));
         } elseif ($path !== 'login') {
