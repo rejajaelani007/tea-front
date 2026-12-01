@@ -14,7 +14,7 @@ if($module==='workflows') $columns=['type','name','priority','enabled','summary'
 if($module==='delegations') $columns=['account_name','delegate_name','starts_on','ends_on','state','reason'];
 if($module==='access-overrides') $columns=['account_email','section','menu_name','allow_actions','deny_actions','scope','reason'];
 if($module==='inbox') $columns=['type','record_id','requester','status','level','created_at'];
-$typeLabels=['leave'=>'Cuti','corrections'=>'Koreksi presensi','purchase-requests'=>'Permintaan pembelian','reimbursements'=>'Reimbursement'];
+$typeLabels=['leave'=>'Cuti','corrections'=>'Koreksi presensi','purchase-requests'=>'Permintaan pembelian','reimbursements'=>'Reimbursement','payslip-locks'=>'Reset sandi slip gaji'];
 if($module==='offices'){
   $columns=['code','name','address','location','employee_count','active'];
   foreach($rows as &$office) $office['location']=$office['latitude'].', '.$office['longitude'];
@@ -57,10 +57,12 @@ $formatter=fn($v)=>\Carbon\Carbon::parse($v,'UTC')->timezone($profile['timezone'
 @endif
 @if($module==='inbox')
 <dialog class="edit-drawer" id="task-{{ $row['id'] }}" @if($errors->any() && old('_drawer')==='task-'.$row['id']) data-reopen @endif><form method="post" action="/manage/inbox/{{ $row['id'] }}">@csrf<input type="hidden" name="_drawer" value="task-{{ $row['id'] }}">
-<header><h2>{{ $row['type'] }} #{{ $row['record_id'] }}</h2><button type="button" class="icon-btn" data-dismiss aria-label="Tutup">✕</button></header>
+<header><h2>{{ $typeLabels[$row['type']] ?? $row['type'] }} #{{ $row['record_id'] }}</h2><button type="button" class="icon-btn" data-dismiss aria-label="Tutup">✕</button></header>
 <section class="drawer-body"><p>{{ $row['requester'] }} · {{ $row['status'] }}</p>
 @if($errors->any() && old('_drawer')==='task-'.$row['id'])<p class="feedback rose">{{ $errors->first() }}</p>@endif
-<dl>@foreach($row['detail'] ?? [] as $k=>$v)<dt>{{ $labels[$k] ?? $k }}</dt><dd>{{ $v ?? '—' }}</dd>@endforeach</dl>
+<dl>@foreach($row['detail'] ?? [] as $k=>$v)<dt>{{ $labels[$k] ?? $k }}</dt><dd>
+@if($k==='attachments')@forelse($v as $file)<span class="attachments"><a href="/leave-file/{{ $row['record_id'] }}/{{ $file['id'] }}" target="_blank" rel="noopener">@if(str_starts_with($file['mime'],'image/'))<img src="/leave-file/{{ $row['record_id'] }}/{{ $file['id'] }}" alt="" loading="lazy">@endif Lampiran {{ $loop->iteration }}</a></span>@empty — @endforelse
+@elseif(is_array($v)){{ json_encode($v,JSON_UNESCAPED_UNICODE) }}@else{{ $v ?? '—' }}@endif</dd>@endforeach</dl>
 <h3>Riwayat approval</h3>@foreach($row['history'] as $task)<article class="history-step"><b>Level {{ $task['level'] }} · {{ $task['approver'] }}</b><p>{{ $task['status'] }} @if($task['decided_at']) · {{ $formatter($task['decided_at']) }} @endif</p><p>{{ $task['notes'] }}</p></article>@endforeach
 @if($row['assigned'])<label>Catatan<textarea name="notes" maxlength="500"></textarea></label>@endif</section>
 <footer><button type="button" class="btn" data-dismiss>Tutup</button>@if($row['assigned'])

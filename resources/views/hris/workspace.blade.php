@@ -10,10 +10,12 @@
 </x-output-links></section>
 @if(in_array('create',$actions) && $module!=='attendance')
 <x-drawer id="baru" :title="'Tambah '.$title" :action="'/hr/'.$module">
-@if($module==='leave')<div class="fields"><label>Jenis<select name="type">@foreach($page['options']['leave_types'] as $type)<option>{{ $type }}</option>@endforeach</select></label>
-<label>Mulai<input type="date" name="start_date" required value="{{ old('start_date') }}"></label><label>Selesai<input type="date" name="end_date" required value="{{ old('end_date') }}"></label><label>Alasan<textarea name="reason" required>{{ old('reason') }}</textarea></label></div>
+@if($module==='leave')@include('hris.leave-form')
 @else @include('components.fields',['record'=>[],'recover'=>old('_drawer')==='baru']) @endif
 </x-drawer>@endif
+@if($module==='payroll' && $lock)@include('hris.payslip-lock')@endif
+@if($module==='shifts' && $calendar)@include('hris.schedule-calendar')@endif
+@php($money=fn($row,$key)=>!empty($row['locked']) || $row[$key]===null ? '•••••' : 'Rp'.number_format($row[$key],0,',','.'))
 @if($module==='recruitment')
 <section class="board" aria-label="Pipeline rekrutmen">
 @foreach(['Lamaran'=>'blue','Seleksi'=>'amber','Wawancara'=>'violet','Penawaran'=>'mint','Diterima'=>'green'] as $stage=>$tone)
@@ -27,24 +29,29 @@
 <section class="panel glass"><header class="panel-head"><div><h2>{{ $title }}</h2><small>{{ count($rows) }} catatan</small></div><label class="search"><x-icon name="search"/><input id="row-filter" aria-label="Cari dalam {{ $title }}" placeholder="Cari dalam {{ strtolower($title) }}…"></label></header><div class="scroll"><table data-grid><thead><tr>@foreach($columns as $label)<th>{{ $label }}</th>@endforeach
 @if(in_array($module,['attendance','leave','employees','payroll','shifts','performance']))<th>Tindakan</th>@endif</tr></thead>
 <tbody>@forelse($rows as $row)<tr>@foreach($columns as $key=>$label)<td>
-@if(in_array($key,['base_pay','allowance','deduction','net_pay'])) Rp{{ number_format($row[$key],0,',','.') }}
+@if(in_array($key,['base_pay','allowance','deduction','net_pay'])) <span @if(!empty($row['locked'])) title="Terkunci · masukkan sandi slip gaji" @endif>{{ $money($row,$key) }}</span>
 @elseif($key==='kind') {{ $row[$key]==='in'?'Clock In':'Clock Out' }}
 @elseif(in_array($key,['effective_at','captured_at']) && isset($row[$key])) {{ \Carbon\Carbon::parse($row[$key])->timezone($profile['timezone'])->format(($profile['settings']['date_format'] ?? 'd/m/Y').' '.($profile['settings']['time_format'] ?? 'H:i')) }}
 @elseif(in_array($key,['name','employee_name'])) <div class="person"><span class="avatar tone{{ $row['id']%5 }}">{{ mb_substr($row[$key],0,1) }}</span><b>{{ $row[$key] }}</b></div>
 @elseif($module==='performance' && $key==='actual')
 <b>{{ $row['actual'] }} {{ $row['unit'] }}</b><div class="meter kpi-meter green"><i style="width:{{ min(100,100*$row['actual']/$row['target']) }}%"></i></div>
-@elseif(in_array($key,['status','contract_type','stage'])) <span class="pill {{ in_array($row[$key],['Menunggu','PKWT'])?'amber':($row[$key]==='Ditolak'?'rose':'green') }}">{{ $row[$key] }}</span>
+@elseif(in_array($key,['status','contract_type','stage'])) <span class="pill {{ in_array($row[$key],['Menunggu','PKWT'])?'amber':($row[$key]==='Ditolak'?'rose':($row[$key]==='Dibatalkan'?'slate':'green')) }}">{{ $row[$key] }}</span>
+@elseif($module==='leave' && $key==='start_date') {{ \App\Http\DisplayDate::value($key,$row[$key],$profile) }}@if(!empty($row['start_time']))<br><small>{{ $row['start_time'] }}–{{ $row['end_time'] }}</small>@endif
 @else {{ \App\Http\DisplayDate::value($key,$row[$key] ?? null,$profile) ?? '—' }} @endif</td>@endforeach
 @if($module==='attendance')<td>@if($row['photo_id'])<a class="text-btn" href="/photo/{{ $row['photo_id'] }}" target="_blank" rel="noopener">Lihat selfie</a>@else Koreksi disetujui @endif</td>
 @elseif($module==='employees')<td><button type="button" class="text-btn" data-open="person-{{ $row['id'] }}">Detail</button>
 <dialog class="edit-drawer" id="person-{{ $row['id'] }}"><form method="dialog"><header><h2>{{ $row['name'] }}</h2><button type="button" class="icon-btn" data-dismiss aria-label="Tutup">✕</button></header><section class="drawer-body"><dl>@foreach($columns as $field=>$label)<dt>{{ $label }}</dt><dd>{{ \App\Http\DisplayDate::value($field,$row[$field] ?? null,$profile) ?? '—' }}</dd>@endforeach</dl></section><footer><button type="button" class="btn" data-dismiss>Tutup</button></footer></form></dialog>@if(in_array('edit',$actions))<button class="text-btn" data-open="edit-{{ $row['id'] }}">Edit</button>
 <x-drawer :id="'edit-'.$row['id']" title="Edit karyawan" :action="'/hr/employees/'.$row['id']">@include('components.fields',['record'=>$row,'recover'=>old('_drawer')==='edit-'.$row['id']])</x-drawer>@endif
 @if(in_array('delete',$actions)) @include('components.delete',['recordId'=>$row['id']]) @endif</td>
-@elseif($module==='leave')<td>@if($row['status']==='Menunggu' && isset($profile['menus']['inbox']))<a class="text-btn" href="/hr/inbox">Lihat persetujuan</a>@else {{ $row['status'] }} @endif</td>
+@elseif($module==='leave')<td><div class="actions-row">
+@if(!empty($row['attachments']))<span class="attachments">@foreach($row['attachments'] as $file)<a href="/leave-file/{{ $row['id'] }}/{{ $file['id'] }}" target="_blank" rel="noopener">@if(str_starts_with($file['mime'],'image/'))<img src="/leave-file/{{ $row['id'] }}/{{ $file['id'] }}" alt="" loading="lazy">@else<x-icon name="file" :size="14"/>@endif Lampiran {{ $loop->iteration }}</a>@endforeach</span>@endif
+@if($row['status']==='Menunggu' && ($row['employee_id'] ?? null)===($profile['employee']['id'] ?? false))<form method="post" action="/hr/leave/{{ $row['id'] }}/cancel" data-confirm>@csrf<button class="text-btn danger" type="submit">Batalkan</button></form>
+@elseif($row['status']==='Menunggu' && isset($profile['menus']['inbox']))<a class="text-btn" href="/hr/inbox">Lihat persetujuan</a>@endif
+</div></td>
 
 @elseif(in_array($module,['shifts','performance']))<td>@if(in_array('edit',$actions))<button class="text-btn" data-open="edit-{{ $row['id'] }}">Edit</button>
 <x-drawer :id="'edit-'.$row['id']" :title="'Edit · '.$title" :action="'/hr/'.$module.'/'.$row['id']">@include('components.fields',['record'=>$row,'recover'=>old('_drawer')==='edit-'.$row['id']])</x-drawer>@endif</td>
-@elseif($module==='payroll')<td><details><summary>Slip gaji</summary><article class="slip"><b>{{ $row['employee_name'] }}</b><small>Periode {{ $row['period'] }}</small>@foreach(['base_pay'=>'Gaji pokok','allowance'=>'Tunjangan','deduction'=>'Potongan'] as $component=>$caption)<div class="slip-row"><span>{{ $caption }}</span><b>Rp{{ number_format($row[$component],0,',','.') }}</b></div>@endforeach<div class="total"><span>Gaji bersih</span><b>Rp{{ number_format($row['net_pay'],0,',','.') }}</b></div></article></details></td>@endif
+@elseif($module==='payroll')<td>@if(!empty($row['locked']))<span class="pill amber"><x-icon name="lock" :size="13"/> Terkunci</span>@else<details><summary>Slip gaji</summary><article class="slip"><b>{{ $row['employee_name'] }}</b><small>Periode {{ $row['period'] }}</small>@foreach(['base_pay'=>'Gaji pokok','allowance'=>'Tunjangan','deduction'=>'Potongan'] as $component=>$caption)<div class="slip-row"><span>{{ $caption }}</span><b>{{ $money($row,$component) }}</b></div>@endforeach<div class="total"><span>Gaji bersih</span><b>{{ $money($row,'net_pay') }}</b></div></article></details>@endif</td>@endif
 </tr>@empty<tr><td colspan="{{ count($columns)+1 }}">Belum ada catatan untuk modul ini.</td></tr>@endforelse</tbody></table></div><p id="no-matches" class="empty" role="status" hidden>Tidak ada catatan yang cocok.</p></section>
 @endif
 @endsection

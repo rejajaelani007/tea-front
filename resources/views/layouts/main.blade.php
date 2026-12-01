@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="{{ asset('liquid.css') }}"><link rel="stylesheet" href="{{ asset('workspace.css') }}">
-<link rel="stylesheet" href="{{ asset('enterprise.css') }}"><link rel="stylesheet" href="{{ asset('people.css') }}"><script defer src="{{ asset('workspace.js') }}"></script><script defer src="{{ asset('enterprise.js') }}"></script></head>
+<link rel="stylesheet" href="{{ asset('enterprise.css') }}"><link rel="stylesheet" href="{{ asset('people.css') }}"><link rel="stylesheet" href="{{ asset('ui.css') }}"><script defer src="{{ asset('workspace.js') }}"></script><script defer src="{{ asset('enterprise.js') }}"></script><script defer src="{{ asset('ui.js') }}"></script></head>
 <body><a class="skip" href="#content">Ke konten utama</a>
 <div class="load-line" aria-hidden="true"></div>
 @if(session('api_token') && !request()->is('login'))
@@ -76,7 +76,7 @@ $alerts=session('profile.settings.notifications','1')==='1'; $notifications=(int
 <div class="guest">
 @endif
 <main id="content" tabindex="-1">
-@if($errors->any() && !old('_drawer'))<div class="feedback rose" role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
+@if($errors->any() && !old('_drawer'))<div class="feedback rose" role="alert" data-error-summary>@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div><script type="application/json" data-field-errors>{!! json_encode($errors->getMessages(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_UNESCAPED_UNICODE) !!}</script>@endif
 @if(session('message'))<p class="feedback green" role="status">{{ session('message') }}</p>@endif
 <div class="load-skeleton" aria-hidden="true"><i></i><i></i><section><i></i><i></i><i></i></section><i></i></div>
 @yield('content')</main></div>

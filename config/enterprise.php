@@ -24,6 +24,8 @@ return [
         'priority'=>'Prioritas (kecil = dievaluasi dulu)','min_amount'=>'Nominal minimal (Rp)','summary'=>'Tahapan','delegate_id'=>'Delegasi kepada','delegate_name'=>'Delegasi kepada',
         'account_id'=>'Akun','account_name'=>'Pemberi delegasi','starts_on'=>'Mulai','ends_on'=>'Selesai','state'=>'Keadaan','allow_actions'=>'Tambahkan aksi',
         'deny_actions'=>'Cabut aksi','menu_id'=>'Menu','menu_name'=>'Menu','account_email'=>'Akun','own'=>'Milik sendiri','team'=>'Bawahan langsung',
-        'department_scope'=>'Departemen','all_scope'=>'Seluruh data'
+        'department_scope'=>'Departemen','all_scope'=>'Seluruh data',
+        'category'=>'Kategori izin','time'=>'Jam','duration'=>'Jumlah hari','attachments'=>'Lampiran','start_date'=>'Mulai','end_date'=>'Selesai',
+        'leave'=>'Cuti','permit'=>'Izin (wajib kategori & foto)','sort_order'=>'Urutan tampil','phone'=>'Nomor telepon','birth_date'=>'Tanggal lahir','gender'=>'Jenis kelamin'
     ]
 ];

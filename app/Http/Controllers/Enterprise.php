@@ -46,6 +46,8 @@ class Enterprise extends Workspace
         if($module==='claims') return view('hris.claims',compact('module','page','profile'));
         if($module==='erp-overview') return view('hris.erp-overview',compact('module','page','profile'));
         if($module==='personal') return view('hris.personal',compact('module','page','profile'));
+        if($module==='payslip-locks') return view('hris.payslip-locks',compact('module','page','profile'));
+        if($module==='holidays') return view('hris.holidays',compact('module','page','profile'));
         return view('hris.enterprise',compact('module','page','profile'));
     }
 
@@ -71,7 +73,8 @@ class Enterprise extends Workspace
         $path=$module==='employees'?'employees':(in_array($module,self::SYSTEM,true)?'system/':($r->session()->get("profile.menus.$module.section")==='ERP'?'erp/':'records/')).$module;
         $this->api($r,'DELETE',"$path/$id");
         $section=$r->session()->get("profile.menus.$module.section")==='ERP'?'erp':'hr';
-        return redirect("/$section/$module")->with('message','Data berhasil dihapus.');
+        return redirect("/$section/$module")->with('message',$module==='payslip-locks'
+            ? 'Sandi slip gaji direset. Karyawan akan membuat sandi baru saat membuka slip.' : 'Data berhasil dihapus.');
     }
 
     public function output(Request $r,string $module,string $action)

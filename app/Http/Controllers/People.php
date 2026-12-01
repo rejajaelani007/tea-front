@@ -156,6 +156,7 @@ class People extends Workspace
         $link=$r->input('link');
         if($link && preg_match('#^reimbursements/(\d+)$#',$link,$m)) return redirect('/hr/reimbursements/'.$m[1]);
         if($link==='inbox') return redirect('/hr/inbox');
+        if($link==='payroll') return redirect('/hr/payroll');
         return redirect('/notifications');
     }
 }

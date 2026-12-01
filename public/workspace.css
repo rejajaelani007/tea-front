@@ -39,3 +39,5 @@ button.nav-item{width:100%;text-align:left}
 .score{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--ink-2)}
 .score svg{width:13px;height:13px;color:#e0a43a;fill:#e0a43a}
 .kpi-meter{margin-top:4px;min-width:80px;height:5px}.plot{height:210px}.board{align-items:start}.board .lane{min-width:0}.candidate form{margin:0}.candidate small{white-space:normal}.slip{min-width:245px}.slip .total{gap:14px;margin-top:8px}.search-trigger{color:var(--ink-2)}
+.slip-lock{margin-bottom:16px;padding-bottom:16px}.slip-lock>:not(.panel-head):not(dialog){margin-left:20px;margin-right:20px}.slip-lock h2{display:flex;align-items:center;gap:8px}.slip-lock p{margin-top:0}.slip-lock .form{display:grid;justify-items:start;gap:4px}.slip-lock .fields{width:min(100%,520px)}.slip-lock-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0 0}
+@media(max-width:640px){.slip-lock>:not(.panel-head):not(dialog){margin-left:14px;margin-right:14px}}
